@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Siddhi Dev — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080810;
+      --surface: #0f0f1a;
+      --glass: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --accent: #c8ff00;
+      --accent2: #ff3cac;
+      --accent3: #00d4ff;
+      --text: #f0f0f0;
+      --muted: #666688;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-serif: 'DM Serif Display', serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--accent); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed; width: 40px; height: 40px;
+      border: 1px solid rgba(200,255,0,0.5);
+      border-radius: 50%; pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 20px; height: 20px; }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 4rem;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,8,16,0.7);
+    }
+    .nav-logo {
+      font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 2px;
+      color: var(--accent); text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.75rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 1px; background: var(--accent);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; padding: 8rem 4rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(200,255,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,255,0,0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+    .hero-glow {
+      position: absolute; top: 20%; right: -10%; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(200,255,0,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-glow2 {
+      position: absolute; bottom: 10%; left: -5%; width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,60,172,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      font-size: 0.7rem; letter-spacing: 0.3em; color: var(--accent);
+      text-transform: uppercase; margin-bottom: 1.5rem; position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hero-tag::before {
+      content: ''; display: inline-block; width: 40px; height: 1px;
+      background: var(--accent);
+    }
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 14vw, 14rem);
+      line-height: 0.9; letter-spacing: -2px;
+      position: relative; z-index: 1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-headline span {
+      display: block; color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+      background: none; -webkit-background-clip: unset;
+    }
+    .hero-sub {
+      position: relative; z-index: 1; margin-top: 2rem;
+      max-width: 480px; font-size: 0.85rem; line-height: 1.8;
+      color: var(--muted); font-family: var(--font-mono);
+    }
+    .hero-cta {
+      position: relative; z-index: 1; margin-top: 3rem;
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent); color: #080810;
+      padding: 1rem 2.5rem; font-family: var(--font-mono);
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      border: none; cursor: none; font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 rgba(200,255,0,0.3);
+    }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      padding: 1rem 2.5rem; font-family: var(--font-mono);
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      border: 1px solid var(--border); cursor: none;
+      transition: border-color 0.3s, color 0.3s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden; border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0; background: var(--surface);
+    }
+    .marquee-track {
+      display: flex; gap: 3rem; white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-track span {
+      font-family: var(--font-display); font-size: 1rem;
+      letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase;
+    }
+    .marquee-track span.dot { color: var(--accent); }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* SECTIONS */
+    section { padding: 7rem 4rem; }
+    .section-label {
+      font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::after {
+      content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--accent);
+    }
+    .section-title {
+      font-family: var(--font-serif); font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 1.1; margin-bottom: 3rem; font-style: italic;
+    }
+
+    /* ABOUT */
+    #about { background: var(--surface); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+    }
+    .about-text p {
+      color: var(--muted); line-height: 2; font-size: 0.85rem; margin-bottom: 1.5rem;
+    }
+    .about-text p strong { color: var(--text); }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;
+    }
+    .skill-chip {
+      background: var(--glass); border: 1px solid var(--border);
+      padding: 0.75rem 1rem; font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .skill-chip::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px; background: var(--accent); transform: scaleY(0);
+      transition: transform 0.3s;
+    }
+    .skill-chip:hover { border-color: rgba(200,255,0,0.2); color: var(--accent); background: rgba(200,255,0,0.05); }
+    .skill-chip:hover::before { transform: scaleY(1); }
+
+    /* PROJECTS */
+    #projects { background: var(--bg); }
+    .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5px; }
+    .project-card {
+      background: var(--surface); padding: 2.5rem;
+      border: 1px solid var(--border);
+      transition: border-color 0.3s, transform 0.3s;
+      position: relative; overflow: hidden; cursor: none;
+    }
+    .project-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(200,255,0,0.03) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .project-card:hover { border-color: rgba(200,255,0,0.25); transform: translateY(-4px); }
+    .project-card:hover::after { opacity: 1; }
+    .project-number {
+      font-family: var(--font-display); font-size: 4rem; color: rgba(255,255,255,0.04);
+      position: absolute; top: 1rem; right: 1.5rem; line-height: 1;
+    }
+    .project-tag {
+      font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .project-title {
+      font-family: var(--font-serif); font-size: 1.6rem;
+      font-style: italic; margin-bottom: 0.75rem; line-height: 1.2;
+    }
+    .project-desc {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.5rem;
+    }
+    .project-tech {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;
+    }
+    .tech-tag {
+      font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.3rem 0.8rem; border: 1px solid var(--border); color: var(--muted);
+      transition: border-color 0.3s;
+    }
+    .project-card:hover .tech-tag { border-color: rgba(200,255,0,0.15); }
+    .project-links { display: flex; gap: 1rem; }
+    .project-link {
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.3s; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .project-link:hover { color: var(--accent); }
+    .project-link svg { width: 12px; height: 12px; }
+    .featured-badge {
+      position: absolute; top: 1.5rem; left: 2.5rem;
+      font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+      background: var(--accent); color: #080810; padding: 0.2rem 0.6rem;
+      font-weight: 700;
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border); border-left: 1px solid var(--border);
+      margin-top: 5rem;
+    }
+    .stat-box {
+      padding: 2.5rem; border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: var(--font-display); font-size: 3.5rem;
+      color: var(--accent); line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-top: 0.5rem;
+    }
+
+    /* CONTACT */
+    #contact { background: var(--surface); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; }
+    .contact-info p {
+      color: var(--muted); font-size: 0.85rem; line-height: 2; margin-bottom: 2rem;
+    }
+    .contact-detail {
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .contact-item strong { color: var(--text); min-width: 60px; }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+      display: block; font-size: 0.65rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%; background: var(--glass);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 0.9rem 1rem; font-family: var(--font-mono); font-size: 0.8rem;
+      transition: border-color 0.3s, background 0.3s;
+      outline: none; resize: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent); background: rgba(200,255,0,0.03);
+    }
+    .form-textarea { min-height: 140px; }
+    #form-status {
+      margin-top: 1rem; font-size: 0.75rem; padding: 0.75rem 1rem;
+      display: none;
+    }
+    .status-success { background: rgba(200,255,0,0.1); border: 1px solid rgba(200,255,0,0.3); color: var(--accent); }
+    .status-error { background: rgba(255,60,172,0.1); border: 1px solid rgba(255,60,172,0.3); color: var(--accent2); }
+
+    /* FOOTER */
+    footer {
+      padding: 2.5rem 4rem;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted);
+    }
+    .footer-logo { font-family: var(--font-display); font-size: 1.2rem; color: var(--accent); }
+    .socials { display: flex; gap: 2rem; }
+    .socials a { color: var(--muted); text-decoration: none; text-transform: uppercase; letter-spacing: 0.15em; transition: color 0.3s; }
+    .socials a:hover { color: var(--accent); }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* LOADING SCREEN */
+    #loader {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9000;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 2rem;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-text {
+      font-family: var(--font-display); font-size: 5rem;
+      color: var(--accent); letter-spacing: 0.1em;
+      animation: pulse 1s ease-in-out infinite alternate;
+    }
+    .loader-bar-wrap {
+      width: 200px; height: 2px; background: var(--border);
+    }
+    .loader-bar {
+      height: 100%; background: var(--accent); width: 0%;
+      animation: load 1.5s ease forwards;
+    }
+    @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+    @keyframes load { 0% { width: 0; } 100% { width: 100%; } }
+
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 5rem 1.5rem; }
+      #hero { padding: 7rem 1.5rem 3rem; }
+      .about-grid, .contact-grid, .projects-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">SIDDHI.DEV</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">A/D</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://github.com/yourusername" target="_blank">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag">Full-Stack Developer · Available for Work</div>
+  <h1 class="hero-headline">
+    SIDDHI<br/>
+    <span>JADHAV</span>
+  </h1>
+  <p class="hero-sub">
+    I build <strong style="color:var(--text)">fast, scalable APIs</strong> and interfaces that users actually enjoy. Node.js on the back, pixels that sing on the front.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">View My Work</a>
+    <a href="#contact" class="btn-outline">Let's Talk</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Node.js</span><span class="dot">✦</span>
+    <span>Express</span><span class="dot">✦</span>
+    <span>React</span><span class="dot">✦</span>
+    <span>PostgreSQL</span><span class="dot">✦</span>
+    <span>MongoDB</span><span class="dot">✦</span>
+    <span>REST APIs</span><span class="dot">✦</span>
+    <span>Docker</span><span class="dot">✦</span>
+    <span>JavaScript</span><span class="dot">✦</span>
+    <span>Git</span><span class="dot">✦</span>
+    <span>Node.js</span><span class="dot">✦</span>
+    <span>Express</span><span class="dot">✦</span>
+    <span>React</span><span class="dot">✦</span>
+    <span>PostgreSQL</span><span class="dot">✦</span>
+    <span>MongoDB</span><span class="dot">✦</span>
+    <span>REST APIs</span><span class="dot">✦</span>
+    <span>Docker</span><span class="dot">✦</span>
+    <span>JavaScript</span><span class="dot">✦</span>
+    <span>Git</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <div class="section-label">About</div>
+      <h2 class="section-title">Code as craft,<br/>not just output.</h2>
+      <p>I'm a full-stack developer with <strong>3+ years</strong> building production-grade web apps. I care deeply about API design, clean architecture, and experiences that don't make users suffer.</p>
+      <p>Currently based in <strong>Mumbai, India</strong>. Open to remote work worldwide. When I'm not writing code I'm reading about distributed systems or complaining about JavaScript.</p>
+      <a href="#contact" class="btn-primary" style="margin-top:1.5rem; display:inline-block">Hire Me →</a>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="section-label">Skills</div>
+      <div class="skills-grid">
+        <div class="skill-chip">Node.js / Express</div>
+        <div class="skill-chip">React / Next.js</div>
+        <div class="skill-chip">PostgreSQL</div>
+        <div class="skill-chip">MongoDB</div>
+        <div class="skill-chip">REST & GraphQL</div>
+        <div class="skill-chip">Docker</div>
+        <div class="skill-chip">JWT / Auth</div>
+        <div class="skill-chip">Git & CI/CD</div>
+        <div class="skill-chip">Tailwind CSS</div>
+        <div class="skill-chip">Linux / Bash</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Work</div>
+  <h2 class="section-title" style="margin-bottom:2rem">Selected Projects</h2>
+  <div id="projects-grid" class="projects-grid">
+    <!-- Injected by JS -->
+  </div>
+  <div class="stats-row reveal">
+    <div class="stat-box"><div class="stat-num" id="stat-repos">0</div><div class="stat-label">GitHub Repos</div></div>
+    <div class="stat-box"><div class="stat-num">3+</div><div class="stat-label">Years Experience</div></div>
+    <div class="stat-box"><div class="stat-num">12+</div><div class="stat-label">Projects Shipped</div></div>
+    <div class="stat-box"><div class="stat-num">∞</div><div class="stat-label">Coffee Consumed</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="section-title">Let's build<br/>something great.</h2>
+      <p>Whether you have a project in mind, a question, or just want to say hey — my inbox is always open.</p>
+      <div class="contact-detail">
+        <div class="contact-item"><strong>Email</strong> siddhi@example.com</div>
+        <div class="contact-item"><strong>GitHub</strong> github.com/yourusername</div>
+        <div class="contact-item"><strong>Location</strong> Mumbai, India (Remote OK)</div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <form id="contact-form">
+        <div class="form-group">
+          <label class="form-label" for="name">Your Name</label>
+          <input class="form-input" type="text" id="name" name="name" placeholder="Jane Smith" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-input" type="email" id="email" name="email" placeholder="jane@company.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="message">Message</label>
+          <textarea class="form-textarea" id="message" name="message" placeholder="Tell me about your project..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;cursor:none">Send Message →</button>
+        <div id="form-status"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">S/J</div>
+  <span>© 2024 Siddhi Jadhav. Built with Node.js + Express.</span>
+  <div class="socials">
+    <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/yourusername" target="_blank">LinkedIn</a>
+    <a href="https://twitter.com/yourusername" target="_blank">Twitter</a>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animateRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animateRing); }
+  animateRing();
+
+  // LOADER
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1600);
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // COUNT-UP ANIMATION
+  function countUp(el, target, duration=1500) {
+    let start = 0; const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step; if(start >= target) { el.textContent = target+'+'; clearInterval(timer); }
+      else el.textContent = Math.floor(start);
+    }, 16);
+  }
+  const statObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { countUp(document.getElementById('stat-repos'), 18); statObserver.disconnect(); } });
+  }, { threshold: 0.5 });
+  const statEl = document.querySelector('.stats-row');
+  if(statEl) statObserver.observe(statEl);
+
+  // LOAD PROJECTS FROM API
+  async function loadProjects() {
+    try {
+      const res = await fetch('/api/projects');
+      const { data } = await res.json();
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = data.map((p, i) => `
+        <div class="project-card reveal" style="transition-delay:${i*0.1}s">
+          ${p.featured ? '<span class="featured-badge">Featured</span>' : ''}
+          <div class="project-number">0${i+1}</div>
+          <div class="project-tag">Project · ${p.tech[0]}</div>
+          <h3 class="project-title">${p.title}</h3>
+          <p class="project-desc">${p.description}</p>
+          <div class="project-tech">${p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('')}</div>
+          <div class="project-links">
+            <a class="project-link" href="${p.github}" target="_blank">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              GitHub
+            </a>
+            ${p.live ? `<a class="project-link" href="${p.live}" target="_blank">↗ Live Demo</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.project-card.reveal').forEach(el => observer.observe(el));
+    } catch(e) {
+      document.getElementById('projects-grid').innerHTML = '<p style="color:var(--muted);padding:2rem">Could not load projects. Is the server running?</p>';
+    }
+  }
+  loadProjects();
+
+  // CONTACT FORM
+  document.getElementById('contact-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const status = document.getElementById('form-status');
+    btn.textContent = 'Sending...'; btn.disabled = true;
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          message: document.getElementById('message').value,
+        })
+      });
+      const data = await res.json();
+      status.style.display = 'block';
+      if(data.success) {
+        status.className = 'status-success'; status.textContent = '✓ ' + data.message;
+        e.target.reset();
+      } else {
+        status.className = 'status-error'; status.textContent = '✗ ' + data.message;
+      }
+    } catch(err) {
+      status.style.display = 'block'; status.className = 'status-error';
+      status.textContent = '✗ Network error. Is the server running?';
+    }
+    btn.textContent = 'Send Message →'; btn.disabled = false;
+  });
+</script>
+</body>
+</html>
